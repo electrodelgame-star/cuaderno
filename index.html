@@ -189,6 +189,7 @@ nav .badge{position:absolute;top:0;right:calc(50% - 26px);background:var(--line)
     <div><div class="sub" id="syncState">Sin lectura del correo</div><h1 id="title">Delgame</h1></div>
     <div class="hicons">
       <button id="bSearch" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button id="bModelos" aria-label="Modelos"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></button>
       <button id="bData" aria-label="Copia de seguridad"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
       <button id="bInstall2" aria-label="Instalar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg></button>
     </div>
@@ -964,6 +965,21 @@ $('#filePhoto').onchange=addFotos; $('#fileGallery').onchange=addFotos;
 function shrink(file,max=1000,q=.62){return new Promise((ok,ko)=>{const img=new Image();img.onload=()=>{const r=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*r;c.height=img.height*r;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL('image/jpeg',q))};img.onerror=ko;img.src=URL.createObjectURL(file)})}
 $('#bAdd').onclick=()=>openEdit(null);
 
+/* modelos: PDFs rellenables (no toca los partes) */
+$('#bModelos').onclick=()=>openModelos();
+const PDF_ICO='<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+function openModelos(){
+  openSheet(`<h2>Modelos</h2>
+  <p class="hint" style="margin-top:-6px">Ábrelos con Adobe Acrobat Reader para rellenarlos y que calcule los totales.</p>
+  <div class="menu">
+    <a class="btn soft" href="modelos/Revision_instalacion.pdf" download="Revision_instalacion.pdf" target="_blank" rel="noopener">${PDF_ICO} Revisión de instalación</a>
+    <a class="btn soft" href="modelos/Comprobante_trabajo.pdf" download="Comprobante_trabajo.pdf" target="_blank" rel="noopener">${PDF_ICO} Comprobante de trabajo</a>
+    <a class="btn soft" href="modelos/Presupuesto.pdf" download="Presupuesto.pdf" target="_blank" rel="noopener">${PDF_ICO} Presupuesto</a>
+  </div>
+  <div class="actions"><button class="btn primary" id="modOk">Cerrar</button></div>`,{key:'modelos',reopen:openModelos});
+  $('#modOk').onclick=closeSheet;
+}
+
 /* data menu: export/import/sync */
 $('#bData').onclick=()=>openMenu();
 function openMenu(){
@@ -976,7 +992,7 @@ function openMenu(){
   <button class="btn soft" id="mCod">🏷️&nbsp; Códigos y precios (${Object.keys(cat).length})</button></div>
   <div class="f" style="margin-top:14px"><label>Dirección de sincronización (opcional)</label><input id="mUrl" type="url" placeholder="https://…" value="${esc(cfg.url||'')}"></div>
   <p class="hint">Si está configurada, la app lee aquí los siniestros nuevos del correo cada vez que la abres y los añade solos. Lo que tú hayas cambiado en un parte no se sobrescribe.</p>
-  <p class="hint">Cuaderno v28 · ${jobs.length} partes guardados en este móvil · ${Math.round((localStorage.getItem(KEY)||'').length/1024)} KB</p>
+  <p class="hint">Cuaderno v29 · ${jobs.length} partes guardados en este móvil · ${Math.round((localStorage.getItem(KEY)||'').length/1024)} KB</p>
   <div class="actions"><button class="btn primary" id="mOk">Cerrar</button></div>`,{key:'menu',reopen:openMenu});
   $('#mCod').onclick=openCodigos; $('#mDead').onclick=openBorrados; $('#mBk').onclick=openCopias;
   $('#mExp').onclick=exportJSON; $('#mImp').onclick=()=>$('#fileImport').click();
